@@ -1,0 +1,54 @@
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: supabase-keep-alive
+  cancel-in-progress: false
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Kontrollera databasen utan att läsa kunduppgifter
+        env:
+          SUPA_URL: ${{ secrets.SUPA_URL }}
+          SUPA_KEY: ${{ secrets.SUPA_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SUPA_URL}" || -z "${SUPA_KEY}" ]]; then
+            echo '::error::Lägg till SUPA_URL och SUPA_KEY under Settings → Secrets and variables → Actions.'
+            exit 1
+          fi
+          if [[ "${SUPA_URL}" != https://*.supabase.co ]]; then
+            echo '::error::SUPA_URL ska vara projektets HTTPS-adress utan avslutande snedstreck.'
+            exit 1
+          fi
+          if [[ "${SUPA_KEY}" == sb_secret_* ]]; then
+            echo '::error::Använd en publishable/anon-nyckel, inte en secret/service-role-nyckel.'
+            exit 1
+          fi
+          if [[ "${SUPA_KEY}" != sb_publishable_* ]]; then
+            python3 -c 'import os, json, base64; p = os.environ["SUPA_KEY"].split(".")[1]; assert json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4)))["role"] == "anon"' 2>/dev/null || {
+              echo '::error::SUPA_KEY måste vara en publishable-nyckel eller en äldre anon-nyckel.'
+              exit 1
+            }
+          fi
+          # Three lightweight database requests daily; HEAD never returns rows.
+          # Only apikey is sent: compatible with publishable and legacy anon keys.
+          # RLS stays enabled and no data is written or printed.
+          for attempt in 1 2 3; do
+            curl --fail --silent --show-error --head \
+              --output /dev/null --connect-timeout 10 --max-time 30 \
+              --retry 2 --retry-max-time 90 \
+              --header "apikey: ${SUPA_KEY}" \
+              "${SUPA_URL}/rest/v1/projects?select=id&limit=1"
+          done
+          echo 'Databasen svarade på tre kontroller. Inga kunduppgifter hämtades eller ändrades.'

@@ -1,4 +1,8 @@
 # Automatisk mejlavisering
+## GitHub-kontroll av Supabase
+- [x] Lägg till daglig, skrivskyddad körning och instruktioner för GitHub.
+- [ ] Lägg till SUPA_URL och publishable/anon SUPA_KEY i GitHub och kör manuellt (väntar på användaren).
+
 ## Integritet och cookie-banner
 - [x] Stäng av klickspårning, ersätt bannern med integritetslänken och verifiera sidan.
 - [x] Lägg till gemensam bottenbanner, sparade analysval och återöppningsbara inställningar.
