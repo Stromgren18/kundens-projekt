@@ -23,6 +23,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           client: string
@@ -48,6 +49,7 @@ export type Database = {
           id: string
           sub_project_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string | null
@@ -78,6 +80,7 @@ export type Database = {
           name: string
           project_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           created_at?: string | null
@@ -112,6 +115,7 @@ export type Database = {
           status: string | null
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -155,6 +159,7 @@ export type Database = {
           title: string
           urgent: boolean
         }
+        ComputedFields: never
         Insert: {
           body: string
           completion_email_sent_at?: string | null
@@ -199,6 +204,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
